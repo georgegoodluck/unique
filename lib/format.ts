@@ -9,3 +9,7 @@ export function formatDate(
   if (!value) return "";
   return new Date(value).toLocaleDateString("en-GB", options);
 }
+
+export function isUpcoming(value: string): boolean {
+  return new Date(value).getTime() >= Date.now();
+}
