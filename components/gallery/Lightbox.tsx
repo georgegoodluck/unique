@@ -18,6 +18,7 @@ export default function Lightbox({
   onChange,
 }: LightboxProps) {
   const closeRef = useRef<HTMLButtonElement>(null);
+  const touchStartX = useRef<number | null>(null);
   const item = items[index];
   const total = items.length;
 
@@ -51,6 +52,19 @@ export default function Lightbox({
     };
   }, []);
 
+  function onTouchStart(e: React.TouchEvent) {
+    touchStartX.current = e.touches[0].clientX;
+  }
+
+  function onTouchEnd(e: React.TouchEvent) {
+    if (touchStartX.current === null || total < 2) return;
+    const dx = e.changedTouches[0].clientX - touchStartX.current;
+    touchStartX.current = null;
+    if (Math.abs(dx) < 50) return;
+    if (dx < 0) next();
+    else prev();
+  }
+
   if (!item) return null;
 
   return (
@@ -58,12 +72,12 @@ export default function Lightbox({
       role="dialog"
       aria-modal="true"
       aria-label="Image viewer"
-      className="fixed inset-0 z-[100] flex flex-col bg-ink/95 text-paper"
+      className="fixed inset-0 z-[100] flex h-dvh flex-col bg-ink/95 text-paper"
       onClick={onClose}
     >
       {/* Top bar */}
       <div
-        className="flex items-center justify-between px-5 py-4 md:px-8"
+        className="flex items-center justify-between px-5 py-3 md:px-8"
         onClick={(e) => e.stopPropagation()}
       >
         <p className="text-sm text-paper/60">
@@ -73,14 +87,19 @@ export default function Lightbox({
           ref={closeRef}
           type="button"
           onClick={onClose}
-          className="rounded-full border border-paper/30 px-4 py-1.5 text-sm transition-colors hover:bg-paper hover:text-ink"
+          className="rounded-full border border-paper/30 px-5 py-2.5 text-sm transition-colors hover:bg-paper hover:text-ink"
         >
           Close
         </button>
       </div>
 
-      {/* Image */}
-      <div className="relative flex-1" onClick={(e) => e.stopPropagation()}>
+      {/* Image (swipe left/right on touch screens) */}
+      <div
+        className="relative min-h-0 flex-1 touch-pan-y"
+        onClick={(e) => e.stopPropagation()}
+        onTouchStart={onTouchStart}
+        onTouchEnd={onTouchEnd}
+      >
         <Image
           key={item.id}
           src={item.image_url}
@@ -97,7 +116,7 @@ export default function Lightbox({
               type="button"
               onClick={prev}
               aria-label="Previous photo"
-              className="absolute left-3 top-1/2 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-ink/60 text-xl backdrop-blur transition-colors hover:bg-signal md:left-6"
+              className="absolute left-2 top-1/2 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-ink/60 text-xl backdrop-blur transition-colors hover:bg-signal sm:flex md:left-6"
             >
               ←
             </button>
@@ -105,7 +124,7 @@ export default function Lightbox({
               type="button"
               onClick={next}
               aria-label="Next photo"
-              className="absolute right-3 top-1/2 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-ink/60 text-xl backdrop-blur transition-colors hover:bg-signal md:right-6"
+              className="absolute right-2 top-1/2 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-ink/60 text-xl backdrop-blur transition-colors hover:bg-signal sm:flex md:right-6"
             >
               →
             </button>
@@ -120,6 +139,11 @@ export default function Lightbox({
       >
         {item.caption && <p className="text-paper/80">{item.caption}</p>}
         <p className="eyebrow mt-1 !text-paper/40">{item.category}</p>
+        {total > 1 && (
+          <p className="mt-2 text-xs text-paper/40 sm:hidden">
+            Swipe to browse
+          </p>
+        )}
       </div>
     </div>
   );
