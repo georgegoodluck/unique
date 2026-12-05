@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { Fraunces, Instrument_Sans } from "next/font/google";
+import SiteChrome from "@/components/SiteChrome";
 import "./globals.css";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
 
 const display = Fraunces({
   subsets: ["latin"],
@@ -15,13 +14,25 @@ const sans = Instrument_Sans({
   variable: "--font-instrument",
 });
 
+const description =
+  "Nurse, changemaker and communications strategist building ideas, leading conversations and creating impact where health, young people and social change meet.";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"
+  ),
   title: {
     default: "Unique Okewoye | Impact Builder",
     template: "%s | Unique Okewoye",
   },
-  description:
-    "Nurse, changemaker and communications strategist building ideas, leading conversations and creating impact where health, young people and social change meet.",
+  description,
+  openGraph: {
+    title: "Unique Okewoye | Impact Builder",
+    description,
+    type: "website",
+    siteName: "Unique Okewoye",
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({
@@ -30,9 +41,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${display.variable} ${sans.variable}`}>
       <body>
-        <Navbar />
-        <main>{children}</main>
-        <Footer />
+        <SiteChrome>{children}</SiteChrome>
       </body>
     </html>
   );
