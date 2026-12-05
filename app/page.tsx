@@ -1,19 +1,26 @@
-import { getProjects } from "@/lib/content";
+import FeaturedWork from "@/components/home/FeaturedWork";
+import Hero from "@/components/home/Hero";
+import Marquee from "@/components/home/Marquee";
+import NewsletterSection from "@/components/home/NewsletterSection";
+import ProofStrip from "@/components/home/ProofStrip";
+import ReviewsTeaser from "@/components/home/ReviewsTeaser";
+import { getFeaturedProjects, getReviews, getStats } from "@/lib/content";
 
 export default async function Home() {
-  const projects = await getProjects();
+  const [stats, projects, reviews] = await Promise.all([
+    getStats(),
+    getFeaturedProjects(3),
+    getReviews(),
+  ]);
 
   return (
-    <div className="container-x py-24">
-      <p className="eyebrow mb-4">Connection test</p>
-      <h1 className="text-h1">{projects.length} projects loaded</h1>
-      <ul className="mt-8 space-y-2">
-        {projects.map((p) => (
-          <li key={p.id} className="border-b border-line py-3">
-            {p.title} <span className="text-muted">({p.category})</span>
-          </li>
-        ))}
-      </ul>
-    </div>
+    <>
+      <Hero />
+      <ProofStrip stats={stats} />
+      <FeaturedWork projects={projects} />
+      <Marquee />
+      <ReviewsTeaser reviews={reviews} />
+      <NewsletterSection />
+    </>
   );
 }
