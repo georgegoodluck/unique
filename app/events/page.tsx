@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import SectionHeading from "@/components/SectionHeading";
 import { getEvents } from "@/lib/content";
-import { formatDate } from "@/lib/format";
+import { formatDate, isUpcoming } from "@/lib/format";
 import type { SiteEvent } from "@/lib/types";
 
 export const metadata: Metadata = {
@@ -48,11 +48,8 @@ function EventCard({ event }: { event: SiteEvent }) {
 
 export default async function EventsPage() {
   const events = await getEvents();
-  const now = Date.now();
-  const upcoming = events.filter((e) => new Date(e.event_date).getTime() >= now);
-  const past = events
-    .filter((e) => new Date(e.event_date).getTime() < now)
-    .reverse();
+  const upcoming = events.filter((e) => isUpcoming(e.event_date));
+  const past = events.filter((e) => !isUpcoming(e.event_date)).reverse();
 
   return (
     <section className="container-x pb-8 pt-16 md:pt-24">
