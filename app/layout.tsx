@@ -6,6 +6,7 @@ import Footer from "@/components/Footer";
 
 const display = Fraunces({
   subsets: ["latin"],
+  style: ["normal", "italic"],
   variable: "--font-fraunces",
 });
 
