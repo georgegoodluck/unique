@@ -356,20 +356,20 @@ export default function ResourceManager({
         control = (
           <div className="space-y-3">
             {list.map((o, i) => (
-              <div key={i} className="flex items-center gap-3">
+              <div key={i} className="flex flex-wrap items-center gap-3">
                 <input
                   value={o.value}
                   onChange={(e) => patch(i, { value: e.target.value })}
                   placeholder="Number, e.g. 1,200"
                   aria-label="Outcome number"
-                  className="field !py-2 w-40"
+                  className="field !py-2 w-32 sm:w-40"
                 />
                 <input
                   value={o.label}
                   onChange={(e) => patch(i, { label: e.target.value })}
                   placeholder="What it measures, e.g. Girls reached"
                   aria-label="Outcome label"
-                  className="field !py-2 flex-1"
+                  className="field !py-2 min-w-0 flex-1 basis-40"
                 />
                 <button
                   type="button"
