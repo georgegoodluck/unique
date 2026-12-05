@@ -76,7 +76,7 @@ export default async function AboutPage() {
           </div>
         </div>
 
-        <div className="md:col-span-5">
+        <div className="mx-auto w-full max-w-sm md:col-span-5 md:max-w-none">
           <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] bg-cream">
             <Image
               src="/me.jpg"
