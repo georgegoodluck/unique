@@ -3,7 +3,7 @@ export const siteConfig = {
   shortName: "Unique",
   tagline: "Impact builder. Nurse. Communicator.",
   email: "okewoyeuniqueadeola@gmail.com",
-  hi4yUrl: "https://hi4y.org", // TODO: confirm the real HI4Y URL
+  hi4yUrl: "https://www.linkedin.com/company/health-impact-for-youth/",
 } as const;
 
 export type NavLink = { label: string; href: string };
@@ -19,8 +19,11 @@ export const navLinks: NavLink[] = [
 
 // TODO: replace "#" with her real profile URLs
 export const socialLinks: NavLink[] = [
-  { label: "LinkedIn", href: "#" },
-  { label: "Instagram", href: "#" },
-  { label: "X", href: "#" },
-  { label: "YouTube", href: "#" },
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/okewoye-unique" },
+  { label: "Instagram", href: "https://www.instagram.com/okewoyeunique?" },
+  { label: "X", href: "https://x.com/Unique_Okewoye" },
+  {
+    label: "YouTube",
+    href: "https://youtube.com/@okewoyeunique?si=krcV4PmHf94_D7To",
+  },
 ];
