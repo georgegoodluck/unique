@@ -46,19 +46,18 @@ export default async function AboutPage() {
           />
           <div className="mt-10 max-w-2xl space-y-6 text-lg leading-relaxed">
             <p>
-              I&apos;m a nurse, changemaker, youth advocate and communications
-              strategist working at the intersection of health, youth
-              development, social impact and storytelling.
+              I&apos;m a nurse, changemaker, youth advocate, communications
+              strategist, and founder of HI4Y, working at the intersection of
+              health, youth development, social impact, and storytelling.
             </p>
             <p>
-              Through my work I build initiatives, lead communities,
-              communicate ideas and create practical solutions that help young
-              people become healthier, more informed and more empowered to
-              create change.
+              Through my work I build initiatives, lead communities, communicate
+              ideas and create practical solutions that help young people become
+              healthier, more informed and more empowered to create change.
             </p>
             <p>
-              My focus is on turning ideas into action and impact, and on
-              being honest about what worked.
+              My focus is on turning ideas into action and impact, and on being
+              honest about what worked.
             </p>
           </div>
           <div className="mt-10 flex flex-wrap gap-3">
