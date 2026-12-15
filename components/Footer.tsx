@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { navLinks, siteConfig, socialLinks } from "@/lib/site";
+import { footerLinks, siteConfig, socialLinks } from "@/lib/site";
 
 export default function Footer() {
   const year = new Date().getFullYear();
@@ -24,7 +24,7 @@ export default function Footer() {
           <div>
             <p className="eyebrow !text-paper/60">Explore</p>
             <ul className="mt-4 space-y-2">
-              {navLinks.map((link) => (
+              {footerLinks.map((link) => (
                 <li key={link.href}>
                   <Link href={link.href} className="link-underline text-sm">
                     {link.label}
