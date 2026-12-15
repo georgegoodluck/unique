@@ -8,6 +8,7 @@ import type {
   SiteEvent,
   Speaking,
   Stat,
+  NewsletterIssue,
 } from "@/lib/types";
 
 /**
@@ -150,4 +151,38 @@ export function getDocuments(): Promise<SiteDocument[]> {
       .eq("published", true)
       .order("sort_order", { ascending: true }),
   );
+}
+
+// ---------- Newsletter ----------
+export function getIssues(): Promise<NewsletterIssue[]> {
+  return safeList<NewsletterIssue>((db) =>
+    db
+      .from("newsletter_issues")
+      .select("*")
+      .eq("published", true)
+      .order("issue_date", { ascending: false, nullsFirst: false })
+      .order("created_at", { ascending: false }),
+  );
+}
+
+export async function getIssueBySlug(
+  slug: string,
+): Promise<NewsletterIssue | null> {
+  try {
+    const db = await createClient();
+    const { data, error } = await db
+      .from("newsletter_issues")
+      .select("*")
+      .eq("slug", slug)
+      .eq("published", true)
+      .maybeSingle();
+    if (error) {
+      console.error("[content]", error.message);
+      return null;
+    }
+    return data as NewsletterIssue | null;
+  } catch (err) {
+    console.error("[content]", err);
+    return null;
+  }
 }
