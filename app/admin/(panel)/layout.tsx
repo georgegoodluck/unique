@@ -1,25 +1,10 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
-import SignOutButton from "@/components/admin/SignOutButton";
+import AdminShell from "@/components/admin/AdminShell";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata = {
   robots: { index: false, follow: false },
 };
-
-const sections = [
-  { label: "Dashboard", href: "/admin" },
-  { label: "Projects", href: "/admin/projects" },
-  { label: "Gallery", href: "/admin/gallery" },
-  { label: "Speaking", href: "/admin/speaking" },
-  { label: "Events", href: "/admin/events" },
-  { label: "Reviews", href: "/admin/reviews" },
-  { label: "Stats", href: "/admin/stats" },
-  { label: "Recognition", href: "/admin/recognitions" },
-  { label: "Documents", href: "/admin/documents" },
-  { label: "Newsletter", href: "/admin/issues" },
-  { label: "Subscribers", href: "/admin/subscribers" },
-];
 
 export default async function PanelLayout({
   children,
@@ -31,19 +16,15 @@ export default async function PanelLayout({
 
   if (!user) redirect("/admin/login");
 
+  // Errors (e.g. the read column not created yet) simply mean "0 unread"
+  const { count } = await db
+    .from("messages")
+    .select("*", { count: "exact", head: true })
+    .eq("read", false);
+
   return (
-    <div className="container-x py-10">
-      <div className="mb-10 flex flex-wrap items-center justify-between gap-4 border-b border-line pb-5">
-        <nav className="flex flex-wrap gap-x-6 gap-y-2">
-          {sections.map((s) => (
-            <Link key={s.href} href={s.href} className="link-underline text-sm font-medium">
-              {s.label}
-            </Link>
-          ))}
-        </nav>
-        <SignOutButton />
-      </div>
+    <AdminShell email={user.email ?? ""} unread={count ?? 0}>
       {children}
-    </div>
+    </AdminShell>
   );
 }
