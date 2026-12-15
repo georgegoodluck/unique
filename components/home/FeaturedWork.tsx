@@ -1,7 +1,15 @@
 import Link from "next/link";
 import ProjectCard from "@/components/ProjectCard";
 import SectionHeading from "@/components/SectionHeading";
+import { stagger } from "@/lib/style";
 import type { Project } from "@/lib/types";
+
+// Editorial rhythm: wide, narrow (dropped), wide (offset)
+const layout = [
+  "md:col-span-7",
+  "md:col-span-5 md:mt-24",
+  "md:col-span-7 md:col-start-3",
+];
 
 export default function FeaturedWork({ projects }: { projects: Project[] }) {
   if (projects.length === 0) return null;
@@ -18,9 +26,15 @@ export default function FeaturedWork({ projects }: { projects: Project[] }) {
         </Link>
       </div>
 
-      <div className="mt-14 grid gap-10 md:grid-cols-3">
-        {projects.map((p) => (
-          <ProjectCard key={p.id} project={p} />
+      <div className="mt-14 grid gap-x-8 gap-y-14 md:grid-cols-12">
+        {projects.map((p, i) => (
+          <div
+            key={p.id}
+            className={`reveal ${layout[i] ?? "md:col-span-4"}`}
+            style={stagger(i)}
+          >
+            <ProjectCard project={p} index={i} />
+          </div>
         ))}
       </div>
     </section>
