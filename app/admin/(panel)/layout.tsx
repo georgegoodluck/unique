@@ -17,6 +17,8 @@ const sections = [
   { label: "Stats", href: "/admin/stats" },
   { label: "Recognition", href: "/admin/recognitions" },
   { label: "Documents", href: "/admin/documents" },
+  { label: "Newsletter", href: "/admin/issues" },
+  { label: "Subscribers", href: "/admin/subscribers" },
 ];
 
 export default async function PanelLayout({
