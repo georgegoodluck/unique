@@ -13,6 +13,7 @@ const routes = [
   "/events",
   "/gallery",
   "/reviews",
+  "/newsletter",
   "/contact",
 ];
 
