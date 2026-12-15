@@ -83,3 +83,27 @@ export type SiteDocument = {
   published: boolean;
   sort_order: number;
 };
+
+export type NewsletterIssue = {
+  id: string;
+  slug: string;
+  title: string;
+  excerpt: string;
+  body: string;
+  cover_url: string | null;
+  issue_number: number | null;
+  issue_date: string | null;
+  published: boolean;
+  created_at: string;
+};
+
+export type NewsletterSubscriber = {
+  id: string;
+  email: string;
+  first_name: string | null;
+  source: string;
+  status: "pending" | "subscribed" | "unsubscribed";
+  synced: boolean;
+  sync_error: string | null;
+  created_at: string;
+};
