@@ -27,3 +27,14 @@ export const socialLinks: NavLink[] = [
     href: "https://youtube.com/@okewoyeunique?si=krcV4PmHf94_D7To",
   },
 ];
+
+export const footerLinks: NavLink[] = [
+  ...navLinks,
+  { label: "Newsletter", href: "/newsletter" },
+];
+
+export const newsletterConfig = {
+  name: "The Impact Letter", // TODO: confirm the newsletter name with Unique
+  promise:
+    "Notes from where health, young people and social change meet. What I'm building, who I'm learning from, and what the evidence says.",
+} as const;
