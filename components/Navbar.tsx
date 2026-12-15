@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { navLinks, siteConfig } from "@/lib/site";
+import { footerLinks, navLinks, siteConfig } from "@/lib/site";
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -56,7 +56,7 @@ export default function Navbar() {
         </Link>
 
         {/* Desktop links */}
-        <ul className="hidden items-center gap-8 md:flex">
+        <ul className="hidden items-center gap-6 md:flex lg:gap-8">
           {navLinks.map((link) => {
             const active = pathname.startsWith(link.href);
             return (
@@ -108,7 +108,7 @@ export default function Navbar() {
           className="fixed inset-x-0 top-[72px] z-40 h-[calc(100dvh-72px)] overflow-y-auto bg-paper md:hidden"
         >
           <ul className="container-x flex flex-col pb-10 pt-6">
-            {[...navLinks, { label: "Contact", href: "/contact" }].map(
+            {[...footerLinks, { label: "Contact", href: "/contact" }].map(
               (link, i) => (
                 <li
                   key={link.href}
