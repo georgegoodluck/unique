@@ -1,82 +1,239 @@
+import Link from "next/link";
+import { formatDateTime, todayLabel } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
-import { formatDate } from "@/lib/format";
+import type { AdminMessage } from "@/lib/types";
 
-const tables = [
-  { key: "projects", label: "Projects" },
-  { key: "gallery_items", label: "Gallery photos" },
-  { key: "speaking", label: "Speaking" },
-  { key: "events", label: "Events" },
-  { key: "reviews", label: "Reviews" },
-  { key: "newsletter_subscribers", label: "Subscribers" },
-] as const;
+type Db = Awaited<ReturnType<typeof createClient>>;
+
+const head = (db: Db, table: string) =>
+  db.from(table).select("*", { count: "exact", head: true });
+
+function StatCard({
+  label,
+  value,
+  href,
+  hint,
+  accent = false,
+}: {
+  label: string;
+  value: number;
+  href: string;
+  hint: string;
+  accent?: boolean;
+}) {
+  return (
+    <Link
+      href={href}
+      className={`group rounded-2xl border p-5 transition-colors ${
+        accent
+          ? "border-signal bg-signal/10 hover:bg-signal/15"
+          : "border-line hover:border-ink"
+      }`}
+    >
+      <p className="font-display text-5xl">{value}</p>
+      <p className="mt-2 text-sm font-medium">{label}</p>
+      <p className="mt-1 text-xs text-muted transition-colors group-hover:text-ink">
+        {hint} →
+      </p>
+    </Link>
+  );
+}
 
 export default async function AdminDashboard() {
   const db = await createClient();
 
-  const [counts, messages] = await Promise.all([
-    Promise.all(
-      tables.map(async (t) => {
-        const { count } = await db
-          .from(t.key)
-          .select("*", { count: "exact", head: true });
-        return { ...t, count: count ?? 0 };
-      }),
-    ),
+  const [
+    unread,
+    subscribers,
+    waiting,
+    projects,
+    gallery,
+    stats,
+    reviews,
+    documents,
+    speaking,
+    recognitions,
+    recent,
+  ] = await Promise.all([
+    head(db, "messages").eq("read", false),
+    head(db, "newsletter_subscribers"),
+    head(db, "newsletter_subscribers").eq("synced", false),
+    head(db, "projects"),
+    head(db, "gallery_items"),
+    head(db, "stats").eq("published", true),
+    head(db, "reviews").eq("published", true),
+    head(db, "documents").eq("published", true),
+    head(db, "speaking").eq("published", true),
+    head(db, "recognitions").eq("published", true),
     db
       .from("messages")
-      .select("id, kind, name, email, subject, message, created_at")
+      .select("*")
       .order("created_at", { ascending: false })
-      .limit(10),
+      .limit(5),
   ]);
 
+  const n = (r: { count: number | null }) => r.count ?? 0;
+  const messages = (recent.data ?? []) as AdminMessage[];
+
+  const checklist = [
+    { label: "Publish your real impact numbers", done: n(stats) > 0, href: "/admin/stats" },
+    { label: "Add testimonials", done: n(reviews) > 0, href: "/admin/reviews" },
+    { label: "Upload your CV and profile", done: n(documents) >= 2, href: "/admin/documents" },
+    { label: "Add photos to the gallery", done: n(gallery) > 0, href: "/admin/gallery" },
+    { label: "List a speaking engagement", done: n(speaking) > 0, href: "/admin/speaking" },
+    { label: "Add a recognition or press mention", done: n(recognitions) > 0, href: "/admin/recognitions" },
+  ];
+  const doneCount = checklist.filter((c) => c.done).length;
+
+  const quickActions = [
+    { label: "Add a project", href: "/admin/projects" },
+    { label: "Upload photos", href: "/admin/gallery" },
+    { label: "Write a newsletter issue", href: "/admin/issues" },
+  ];
+
   return (
-    <div className="space-y-14">
-      <section>
-        <h1 className="mb-8 text-h2">Dashboard</h1>
-        <dl className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
-          {counts.map((c) => (
-            <div key={c.key} className="rounded-2xl border border-line p-5">
-              <dd className="font-display text-4xl">{c.count}</dd>
-              <dt className="mt-1 text-sm text-muted">{c.label}</dt>
-            </div>
-          ))}
-        </dl>
+    <div className="space-y-12">
+      <header>
+        <p className="eyebrow mb-2">{todayLabel()}</p>
+        <h1 className="text-h1">Welcome back.</h1>
+      </header>
+
+      <section
+        aria-label="Overview"
+        className="grid grid-cols-2 gap-4 lg:grid-cols-4"
+      >
+        <StatCard
+          label="Unread messages"
+          value={n(unread)}
+          href="/admin/messages"
+          hint="Open inbox"
+          accent={n(unread) > 0}
+        />
+        <StatCard
+          label="Newsletter subscribers"
+          value={n(subscribers)}
+          href="/admin/subscribers"
+          hint="View list"
+        />
+        <StatCard
+          label="Projects"
+          value={n(projects)}
+          href="/admin/projects"
+          hint="Manage"
+        />
+        <StatCard
+          label="Gallery photos"
+          value={n(gallery)}
+          href="/admin/gallery"
+          hint="Manage"
+        />
       </section>
 
-      <section>
-        <h2 className="mb-6 text-3xl">Recent messages</h2>
-        {!messages.data || messages.data.length === 0 ? (
-          <p className="text-muted">No messages yet.</p>
-        ) : (
-          <ul className="border-t border-ink">
-            {messages.data.map((m) => (
-              <li key={m.id} className="border-b border-line py-5">
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <p className="font-semibold">
-                    {m.name}{" "}
-                    <a
-                      href={`mailto:${m.email}`}
-                      className="font-normal text-muted underline"
-                    >
-                      {m.email}
-                    </a>
-                  </p>
-                  <p className="text-xs text-muted">
-                    <span className="mr-2 rounded-full bg-cream px-2 py-0.5 uppercase tracking-wide">
-                      {m.kind}
+      {n(waiting) > 0 && (
+        <Link
+          href="/admin/subscribers"
+          className="block rounded-2xl bg-cream p-5 text-sm transition-colors hover:bg-sage/40"
+        >
+          <span className="font-semibold">
+            {n(waiting)} subscriber{n(waiting) === 1 ? "" : "s"} waiting to sync
+            to Sequenzy.
+          </span>{" "}
+          Open Subscribers to sync them →
+        </Link>
+      )}
+
+      <div className="grid gap-12 lg:grid-cols-5">
+        <section className="lg:col-span-3">
+          <div className="mb-5 flex items-baseline justify-between">
+            <h2 className="text-3xl">Recent messages</h2>
+            <Link href="/admin/messages" className="link-underline text-sm font-medium">
+              View all
+            </Link>
+          </div>
+
+          {messages.length === 0 ? (
+            <p className="border-t border-ink pt-6 text-muted">
+              No messages yet. They&apos;ll appear here when someone uses the
+              contact or speaking form.
+            </p>
+          ) : (
+            <ul className="border-t border-ink">
+              {messages.map((m) => (
+                <li key={m.id} className="border-b border-line">
+                  <Link
+                    href="/admin/messages"
+                    className="flex items-start gap-3 py-4 transition-colors hover:text-signal"
+                  >
+                    <span
+                      aria-label={m.read ? "Read" : "Unread"}
+                      className={`mt-2 h-2 w-2 shrink-0 rounded-full ${
+                        m.read ? "bg-line" : "bg-signal"
+                      }`}
+                    />
+                    <span className="min-w-0 flex-1">
+                      <span className="flex flex-wrap items-baseline justify-between gap-x-4">
+                        <span className="font-semibold">{m.name}</span>
+                        <span className="text-xs text-muted">
+                          {formatDateTime(m.created_at)}
+                        </span>
+                      </span>
+                      <span className="mt-0.5 block truncate text-sm text-muted">
+                        {m.subject || m.message}
+                      </span>
                     </span>
-                    {formatDate(m.created_at)}
-                  </p>
-                </div>
-                {m.subject && <p className="mt-1 text-sm">{m.subject}</p>}
-                <p className="mt-2 whitespace-pre-wrap text-muted">
-                  {m.message}
-                </p>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <div className="space-y-10 lg:col-span-2">
+          <section>
+            <h2 className="mb-5 text-3xl">Quick actions</h2>
+            <div className="flex flex-wrap gap-3">
+              {quickActions.map((a) => (
+                <Link key={a.href} href={a.href} className="btn-ghost !py-2.5">
+                  {a.label}
+                </Link>
+              ))}
+            </div>
+          </section>
+
+          <section>
+            <div className="mb-5 flex items-baseline justify-between">
+              <h2 className="text-3xl">Getting started</h2>
+              <p className="text-sm text-muted">
+                {doneCount} of {checklist.length}
+              </p>
+            </div>
+            <ul className="border-t border-ink">
+              {checklist.map((item) => (
+                <li key={item.label} className="border-b border-line">
+                  <Link
+                    href={item.href}
+                    className="flex items-center gap-3 py-3.5 text-sm transition-colors hover:text-signal"
+                  >
+                    <span
+                      aria-hidden
+                      className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[11px] ${
+                        item.done
+                          ? "border-signal bg-signal text-paper"
+                          : "border-line"
+                      }`}
+                    >
+                      {item.done ? "✓" : ""}
+                    </span>
+                    <span className={item.done ? "text-muted line-through" : ""}>
+                      {item.label}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
+      </div>
     </div>
   );
 }
