@@ -107,3 +107,16 @@ export type NewsletterSubscriber = {
   sync_error: string | null;
   created_at: string;
 };
+
+export type AdminMessage = {
+  id: string;
+  kind: "contact" | "speaking";
+  name: string;
+  email: string;
+  organisation: string | null;
+  subject: string | null;
+  message: string;
+  event_date: string | null;
+  read: boolean;
+  created_at: string;
+};
