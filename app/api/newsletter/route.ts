@@ -1,64 +1,115 @@
 import { NextResponse } from "next/server";
-import { Resend } from "resend";
+import { rateLimit } from "@/lib/rate-limit";
+import { addSubscriber } from "@/lib/sequenzy";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+const reply = (body: Record<string, unknown>, status = 200) =>
+  NextResponse.json(body, { status });
+
 export async function POST(req: Request) {
-  let body: { email?: string; website?: string };
+  const ip =
+    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+  if (!rateLimit(`newsletter:${ip}`)) {
+    return reply(
+      { error: "Too many attempts. Please try again in a few minutes." },
+      429,
+    );
+  }
+
+  let body: { email?: unknown; firstName?: unknown; website?: unknown };
   try {
     body = await req.json();
   } catch {
-    return NextResponse.json({ error: "Invalid request." }, { status: 400 });
+    return reply({ error: "Invalid request." }, 400);
   }
 
   // Honeypot tripped: pretend success so bots learn nothing
   if (body.website) {
-    return NextResponse.json({ message: "You're in. Thank you!" });
+    return reply({ status: "subscribed", message: "You're on the list." });
   }
 
-  const email = body.email?.trim().toLowerCase() ?? "";
+  const email =
+    typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+  const firstName =
+    typeof body.firstName === "string" ? body.firstName.trim().slice(0, 60) : "";
+
   if (!EMAIL_RE.test(email) || email.length > 254) {
-    return NextResponse.json(
-      { error: "Please enter a valid email address." },
-      { status: 400 },
-    );
+    return reply({ error: "Please enter a valid email address." }, 400);
   }
 
   const db = createAdminClient();
-  const { error } = await db.from("newsletter_subscribers").insert({ email });
 
-  if (error) {
-    // 23505 = unique violation: already subscribed
-    if (error.code === "23505") {
-      return NextResponse.json({ message: "You're already on the list." });
-    }
-    console.error("[newsletter]", error.message);
-    return NextResponse.json(
-      { error: "Couldn't subscribe right now. Please try again." },
-      { status: 500 },
-    );
+  const { data: existing, error: lookupError } = await db
+    .from("newsletter_subscribers")
+    .select("id, status, synced")
+    .eq("email", email)
+    .maybeSingle();
+
+  if (lookupError) {
+    console.error("[newsletter:lookup]", lookupError.message);
+    return reply({ error: "Couldn't subscribe right now. Please try again." }, 500);
   }
 
-  // Welcome email is best-effort: a failure must not undo the signup
-  if (process.env.RESEND_API_KEY) {
-    try {
-      const resend = new Resend(process.env.RESEND_API_KEY);
-      await resend.emails.send({
-        from: process.env.RESEND_FROM ?? "Unique <onboarding@resend.dev>",
-        to: email,
-        subject: "Welcome. Glad you're here.",
-        html: `
-          <div style="font-family:Georgia,serif;max-width:480px;margin:0 auto;color:#14110f">
-            <h1 style="font-weight:500">Welcome.</h1>
-            <p>Thanks for joining. I'll share what I'm building, the conversations I'm having, and the lessons along the way where health, young people and social change meet.</p>
-            <p>- Unique</p>
-          </div>`,
-      });
-    } catch (err) {
-      console.error("[newsletter:welcome-email]", err);
-    }
+  if (existing?.synced) {
+    return reply({
+      status: existing.status === "pending" ? "pending" : "subscribed",
+      message: "You're already on the list.",
+      already: true,
+    });
   }
 
-  return NextResponse.json({ message: "You're in. Thank you!" });
+  let id: string | undefined = existing?.id;
+
+  if (!existing) {
+    const { data, error } = await db
+      .from("newsletter_subscribers")
+      .insert({ email, first_name: firstName || null, source: "website" })
+      .select("id")
+      .single();
+
+    if (error) {
+      if (error.code === "23505") {
+        return reply({
+          status: "subscribed",
+          message: "You're already on the list.",
+          already: true,
+        });
+      }
+      console.error("[newsletter:insert]", error.message);
+      return reply({ error: "Couldn't subscribe right now. Please try again." }, 500);
+    }
+    id = data.id;
+  }
+
+  // Push to Sequenzy. A failure here never loses the signup.
+  const result = await addSubscriber({
+    email,
+    firstName: firstName || undefined,
+  });
+
+  let status: "pending" | "subscribed" = "subscribed";
+
+  if (result.ok) {
+    status = result.pendingConfirmation ? "pending" : "subscribed";
+    await db
+      .from("newsletter_subscribers")
+      .update({ synced: true, sync_error: null, status })
+      .eq("id", id);
+  } else {
+    console.error("[newsletter:sequenzy]", result.error);
+    await db
+      .from("newsletter_subscribers")
+      .update({ sync_error: result.error.slice(0, 300) })
+      .eq("id", id);
+  }
+
+  return reply({
+    status,
+    message:
+      status === "pending"
+        ? "Almost there. Check your inbox to confirm your subscription."
+        : "You're on the list. Thank you for joining.",
+  });
 }
