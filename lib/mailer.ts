@@ -1,5 +1,5 @@
 import "server-only";
-import { Resend } from "resend";
+import { siteConfig } from "@/lib/site";
 
 export type MailInput = {
   to: string;
@@ -10,18 +10,22 @@ export type MailInput = {
   trackAs?: string;
 };
 
-export type MailResult =
-  | { ok: true; provider: "sequenzy" | "resend" }
-  | { ok: false; error: string };
+export type MailResult = { ok: true } | { ok: false; error: string };
 
-const SEQUENZY_SEND_URL = "https://api.sequenzy.com/api/v1/transactional/send";
+const SEND_URL = "https://api.sequenzy.com/api/v1/transactional/send";
 
-async function viaSequenzy(mail: MailInput): Promise<MailResult> {
+/** Where owner alerts go: CONTACT_TO_EMAIL, or the site's public email. */
+export function getOwnerEmail(): string {
+  return process.env.CONTACT_TO_EMAIL?.trim() || siteConfig.email;
+}
+
+/** Sends one transactional email through Sequenzy. Never throws. */
+export async function sendMail(mail: MailInput): Promise<MailResult> {
   const apiKey = process.env.SEQUENZY_API_KEY;
   if (!apiKey) return { ok: false, error: "SEQUENZY_API_KEY is not set." };
 
   try {
-    const res = await fetch(SEQUENZY_SEND_URL, {
+    const res = await fetch(SEND_URL, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${apiKey}`,
@@ -55,59 +59,11 @@ async function viaSequenzy(mail: MailInput): Promise<MailResult> {
         error: data?.error ?? `Sequenzy responded with status ${res.status}.`,
       };
     }
-    return { ok: true, provider: "sequenzy" };
+    return { ok: true };
   } catch (err) {
     return {
       ok: false,
       error: err instanceof Error ? err.message : "Could not reach Sequenzy.",
     };
   }
-}
-
-async function viaResend(mail: MailInput): Promise<MailResult> {
-  const apiKey = process.env.RESEND_API_KEY;
-  if (!apiKey) return { ok: false, error: "RESEND_API_KEY is not set." };
-
-  try {
-    const resend = new Resend(apiKey);
-    // Resend returns { data, error } instead of throwing
-    const { error } = await resend.emails.send({
-      from: process.env.RESEND_FROM ?? "Unique <onboarding@resend.dev>",
-      to: mail.to,
-      subject: mail.subject,
-      html: mail.html,
-      replyTo: mail.replyTo,
-    });
-    if (error) return { ok: false, error: error.message };
-    return { ok: true, provider: "resend" };
-  } catch (err) {
-    return {
-      ok: false,
-      error: err instanceof Error ? err.message : "Could not reach Resend.",
-    };
-  }
-}
-
-/** Tries Sequenzy first (if configured), then Resend. Never throws. */
-export async function sendMail(mail: MailInput): Promise<MailResult> {
-  const errors: string[] = [];
-
-  if (process.env.SEQUENZY_API_KEY) {
-    const result = await viaSequenzy(mail);
-    if (result.ok) return result;
-    errors.push(`Sequenzy: ${result.error}`);
-  }
-
-  if (process.env.RESEND_API_KEY) {
-    const result = await viaResend(mail);
-    if (result.ok) return result;
-    errors.push(`Resend: ${result.error}`);
-  }
-
-  if (errors.length === 0) {
-    errors.push(
-      "No email provider configured. Set SEQUENZY_API_KEY or RESEND_API_KEY.",
-    );
-  }
-  return { ok: false, error: errors.join(" | ") };
 }
