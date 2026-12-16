@@ -20,7 +20,7 @@ export default function MailTestButton() {
 
       setResult({
         ok: true,
-        text: `Sent via ${data.provider} to ${data.to}. Check the inbox and the spam folder.`,
+        text: `Sent to ${data.to} via Sequenzy. Check the inbox and the spam folder.`,
       });
     } catch (err) {
       setResult({
