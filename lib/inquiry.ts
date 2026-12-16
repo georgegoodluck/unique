@@ -1,6 +1,6 @@
 import "server-only";
 import { NextResponse } from "next/server";
-import { Resend } from "resend";
+import { sendMail } from "@/lib/mailer";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export type InquiryKind = "contact" | "speaking";
@@ -20,12 +20,15 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const clean = (value: unknown, max: number): string =>
   typeof value === "string" ? value.trim().slice(0, max) : "";
 
+// Escapes HTML, plus braces so visitor text is never read as {{variables}}
 const escapeHtml = (s: string): string =>
   s
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+    .replace(/"/g, "&quot;")
+    .replace(/\{/g, "&#123;")
+    .replace(/\}/g, "&#125;");
 
 const fail = (error: string, status: number) =>
   NextResponse.json({ error }, { status });
@@ -54,45 +57,63 @@ export async function handleInquiry(req: Request, kind: InquiryKind) {
   if (!EMAIL_RE.test(email)) return fail("Please enter a valid email.", 400);
 
   const db = createAdminClient();
-  const { error } = await db.from("messages").insert({
-    kind,
-    name,
-    email,
-    organisation: organisation || null,
-    subject: subject || null,
-    message,
-    event_date: eventDate || null,
-  });
+  const { data: saved, error } = await db
+    .from("messages")
+    .insert({
+      kind,
+      name,
+      email,
+      organisation: organisation || null,
+      subject: subject || null,
+      message,
+      event_date: eventDate || null,
+    })
+    .select("id")
+    .single();
 
-  if (error) {
-    console.error("[inquiry]", error.message);
+  if (error || !saved) {
+    console.error("[inquiry]", error?.message);
     return fail("Couldn't send your message. Please try again.", 500);
   }
 
-  // Notification email is best-effort: the message is already saved
-  if (process.env.RESEND_API_KEY && process.env.CONTACT_TO_EMAIL) {
-    try {
-      const resend = new Resend(process.env.RESEND_API_KEY);
-      const label = kind === "speaking" ? "Speaking inquiry" : "New message";
-      await resend.emails.send({
-        from: process.env.RESEND_FROM ?? "Unique <onboarding@resend.dev>",
-        to: process.env.CONTACT_TO_EMAIL,
-        replyTo: email,
-        subject: `${label}: ${subject || name}`,
-        html: `
-          <div style="font-family:system-ui,sans-serif;max-width:560px;color:#14110f">
-            <h2 style="margin:0 0 16px">${label}</h2>
-            <p><strong>Name:</strong> ${escapeHtml(name)}</p>
-            <p><strong>Email:</strong> ${escapeHtml(email)}</p>
-            ${organisation ? `<p><strong>Organisation:</strong> ${escapeHtml(organisation)}</p>` : ""}
-            ${eventDate ? `<p><strong>Event date:</strong> ${escapeHtml(eventDate)}</p>` : ""}
-            <p style="white-space:pre-wrap;border-left:3px solid #e8552d;padding-left:12px">${escapeHtml(message)}</p>
-          </div>`,
-      });
-    } catch (err) {
-      console.error("[inquiry:email]", err);
-    }
+  // The message is safely stored. Now tell the owner, and record the outcome.
+  const label = kind === "speaking" ? "Speaking inquiry" : "New message";
+  const to = process.env.CONTACT_TO_EMAIL;
+
+  let notified = false;
+  let notifyError: string | null = null;
+
+  if (!to) {
+    notifyError = "CONTACT_TO_EMAIL is not set.";
+  } else {
+    const result = await sendMail({
+      to,
+      subject: `${label}: ${subject || name}`.replace(/[\r\n]+/g, " "),
+      replyTo: email,
+      idempotencyKey: `inquiry-${saved.id}`,
+      trackAs: kind === "speaking" ? "speaking-inquiry" : "contact-message",
+      html: `
+        <div style="font-family:system-ui,sans-serif;max-width:560px;color:#14110f">
+          <h2 style="margin:0 0 16px">${label}</h2>
+          <p><strong>Name:</strong> ${escapeHtml(name)}</p>
+          <p><strong>Email:</strong> ${escapeHtml(email)}</p>
+          ${organisation ? `<p><strong>Organisation:</strong> ${escapeHtml(organisation)}</p>` : ""}
+          ${eventDate ? `<p><strong>Event date:</strong> ${escapeHtml(eventDate)}</p>` : ""}
+          <p style="white-space:pre-wrap;border-left:3px solid #e8552d;padding-left:12px">${escapeHtml(message)}</p>
+        </div>`,
+    });
+
+    notified = result.ok;
+    notifyError = result.ok ? null : result.error.slice(0, 500);
   }
+
+  if (notifyError) console.error("[inquiry:email]", notifyError);
+
+  // Fails quietly if the notified column hasn't been created yet
+  await db
+    .from("messages")
+    .update({ notified, notify_error: notifyError })
+    .eq("id", saved.id);
 
   return NextResponse.json({ message: "Message sent. Thank you!" });
 }
