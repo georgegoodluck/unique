@@ -1,6 +1,6 @@
 import "server-only";
 import { NextResponse } from "next/server";
-import { sendMail } from "@/lib/mailer";
+import { getOwnerEmail, sendMail } from "@/lib/mailer";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export type InquiryKind = "contact" | "speaking";
@@ -78,41 +78,31 @@ export async function handleInquiry(req: Request, kind: InquiryKind) {
 
   // The message is safely stored. Now tell the owner, and record the outcome.
   const label = kind === "speaking" ? "Speaking inquiry" : "New message";
-  const to = process.env.CONTACT_TO_EMAIL;
 
-  let notified = false;
-  let notifyError: string | null = null;
+  const result = await sendMail({
+    to: getOwnerEmail(),
+    subject: `${label}: ${subject || name}`.replace(/[\r\n]+/g, " "),
+    replyTo: email,
+    idempotencyKey: `inquiry-${saved.id}`,
+    trackAs: kind === "speaking" ? "speaking-inquiry" : "contact-message",
+    html: `
+      <div style="font-family:system-ui,sans-serif;max-width:560px;color:#14110f">
+        <h2 style="margin:0 0 16px">${label}</h2>
+        <p><strong>Name:</strong> ${escapeHtml(name)}</p>
+        <p><strong>Email:</strong> ${escapeHtml(email)}</p>
+        ${organisation ? `<p><strong>Organisation:</strong> ${escapeHtml(organisation)}</p>` : ""}
+        ${eventDate ? `<p><strong>Event date:</strong> ${escapeHtml(eventDate)}</p>` : ""}
+        <p style="white-space:pre-wrap;border-left:3px solid #e8552d;padding-left:12px">${escapeHtml(message)}</p>
+      </div>`,
+  });
 
-  if (!to) {
-    notifyError = "CONTACT_TO_EMAIL is not set.";
-  } else {
-    const result = await sendMail({
-      to,
-      subject: `${label}: ${subject || name}`.replace(/[\r\n]+/g, " "),
-      replyTo: email,
-      idempotencyKey: `inquiry-${saved.id}`,
-      trackAs: kind === "speaking" ? "speaking-inquiry" : "contact-message",
-      html: `
-        <div style="font-family:system-ui,sans-serif;max-width:560px;color:#14110f">
-          <h2 style="margin:0 0 16px">${label}</h2>
-          <p><strong>Name:</strong> ${escapeHtml(name)}</p>
-          <p><strong>Email:</strong> ${escapeHtml(email)}</p>
-          ${organisation ? `<p><strong>Organisation:</strong> ${escapeHtml(organisation)}</p>` : ""}
-          ${eventDate ? `<p><strong>Event date:</strong> ${escapeHtml(eventDate)}</p>` : ""}
-          <p style="white-space:pre-wrap;border-left:3px solid #e8552d;padding-left:12px">${escapeHtml(message)}</p>
-        </div>`,
-    });
-
-    notified = result.ok;
-    notifyError = result.ok ? null : result.error.slice(0, 500);
-  }
-
+  const notifyError = result.ok ? null : result.error.slice(0, 500);
   if (notifyError) console.error("[inquiry:email]", notifyError);
 
   // Fails quietly if the notified column hasn't been created yet
   await db
     .from("messages")
-    .update({ notified, notify_error: notifyError })
+    .update({ notified: result.ok, notify_error: notifyError })
     .eq("id", saved.id);
 
   return NextResponse.json({ message: "Message sent. Thank you!" });
