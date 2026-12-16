@@ -119,4 +119,6 @@ export type AdminMessage = {
   event_date: string | null;
   read: boolean;
   created_at: string;
+  notified?: boolean | null;
+  notify_error?: string | null;
 };
