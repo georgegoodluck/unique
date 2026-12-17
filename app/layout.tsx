@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Instrument_Sans } from "next/font/google";
+import JsonLd from "@/components/JsonLd";
 import SiteChrome from "@/components/SiteChrome";
 import "./globals.css";
 
@@ -41,6 +42,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${display.variable} ${sans.variable}`}>
       <body>
+        <JsonLd />
         <SiteChrome>{children}</SiteChrome>
       </body>
     </html>
