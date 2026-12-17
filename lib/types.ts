@@ -122,3 +122,16 @@ export type AdminMessage = {
   notified?: boolean | null;
   notify_error?: string | null;
 };
+
+export type Conversation = {
+  id: string;
+  title: string;
+  guest: string | null;
+  summary: string;
+  link: string | null;
+  cover_url: string | null;
+  conversation_date: string | null;
+  published: boolean;
+  sort_order: number;
+  created_at: string;
+};
