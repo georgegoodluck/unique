@@ -36,6 +36,7 @@ export default function AdminShell({
         { label: "Projects", href: "/admin/projects" },
         { label: "Gallery", href: "/admin/gallery" },
         { label: "Speaking", href: "/admin/speaking" },
+        { label: "Conversations", href: "/admin/conversations" },
         { label: "Events", href: "/admin/events" },
         { label: "Reviews", href: "/admin/reviews" },
         { label: "Stats", href: "/admin/stats" },

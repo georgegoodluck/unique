@@ -9,6 +9,7 @@ import type {
   Speaking,
   Stat,
   NewsletterIssue,
+  Conversation,
 } from "@/lib/types";
 
 /**
@@ -185,4 +186,16 @@ export async function getIssueBySlug(
     console.error("[content]", err);
     return null;
   }
+}
+
+// ---------- Conversations ----------
+export function getConversations(): Promise<Conversation[]> {
+  return safeList<Conversation>((db) =>
+    db
+      .from("conversations")
+      .select("*")
+      .eq("published", true)
+      .order("conversation_date", { ascending: false, nullsFirst: false })
+      .order("sort_order", { ascending: true }),
+  );
 }

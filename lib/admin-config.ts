@@ -224,6 +224,32 @@ export const resources: Record<string, ResourceConfig> = {
     ],
   },
 
+  conversations: {
+    table: "conversations",
+    title: "Conversations",
+    singular: "Conversation",
+    titleField: "title",
+    metaFields: ["guest", "conversation_date"],
+    orderBy: { column: "conversation_date", ascending: false },
+    defaults: { published: true, sort_order: 0 },
+    fields: [
+      { name: "title", label: "Title", type: "text", required: true },
+      { name: "guest", label: "Guest", type: "text", nullable: true },
+      { name: "conversation_date", label: "Date", type: "date", nullable: true },
+      { name: "summary", label: "Short summary", type: "textarea", rows: 4 },
+      {
+        name: "link",
+        label: "Link to watch or listen",
+        type: "text",
+        nullable: true,
+        placeholder: "https://",
+      },
+      { name: "cover_url", label: "Cover image", type: "image", nullable: true },
+      { name: "sort_order", label: "Order", type: "number", help: "Lower numbers appear first." },
+      { name: "published", label: "Published", type: "checkbox" },
+    ],
+  },
+
   documents: {
     table: "documents",
     title: "Documents",
