@@ -39,7 +39,7 @@ export default async function NewsletterPage() {
           {newsletterConfig.promise}
         </p>
 
-        <div className="mt-12 rounded-[2rem] bg-cream p-6 md:p-12">
+        <div className="mt-12 rounded-2xl bg-cream p-6 md:p-12">
           <div className="max-w-3xl">
             <NewsletterForm />
             <p className="mt-5 text-xs text-muted">

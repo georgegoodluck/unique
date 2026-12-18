@@ -49,7 +49,7 @@ export default async function IssuePage({ params }: Props) {
 
       {issue.cover_url && (
         <div className="container-x">
-          <div className="relative aspect-[16/9] overflow-hidden rounded-[2rem] bg-sage">
+          <div className="relative aspect-[16/9] overflow-hidden rounded-2xl bg-sage">
             <Image
               src={issue.cover_url}
               alt={issue.title}
@@ -69,7 +69,7 @@ export default async function IssuePage({ params }: Props) {
       </section>
 
       <section className="container-x mt-24">
-        <div className="rounded-[2rem] bg-cream p-6 md:p-12">
+        <div className="rounded-2xl bg-cream p-6 md:p-12">
           <p className="eyebrow mb-4">Enjoyed this?</p>
           <h2 className="mb-8 max-w-2xl text-h2">
             Get the next one in your inbox.

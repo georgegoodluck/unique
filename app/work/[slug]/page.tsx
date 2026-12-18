@@ -52,7 +52,7 @@ export default async function ProjectPage({ params }: Props) {
 
       {/* Cover */}
       <div className="container-x">
-        <div className="relative aspect-[16/9] overflow-hidden rounded-[2rem] bg-sage">
+        <div className="relative aspect-[16/9] overflow-hidden rounded-2xl bg-sage">
           {project.cover_url && (
             <Image
               src={project.cover_url}
