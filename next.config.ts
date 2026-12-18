@@ -30,6 +30,12 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
+  async redirects() {
+    return [
+      { source: "/events", destination: "/speaking", permanent: true },
+      { source: "/reviews", destination: "/about", permanent: true },
+    ];
+  },
 };
 
 export default nextConfig;
