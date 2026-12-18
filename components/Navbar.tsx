@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { footerLinks, navLinks, siteConfig } from "@/lib/site";
+import { navLinks, siteConfig } from "@/lib/site";
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -27,7 +27,7 @@ export default function Navbar() {
     };
   }, [open]);
 
-  // Subtle border once the page scrolls
+  // Hairline appears once the page scrolls
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
     onScroll();
@@ -37,49 +37,50 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-50">
-      {/* Blur lives on its own layer: backdrop-filter on the header itself
-          would trap the fixed mobile menu inside the 72px bar. */}
+      {/* Blur lives on its own layer so it can't trap the fixed mobile menu */}
       <div
         aria-hidden
-        className={`absolute inset-0 -z-10 border-b bg-paper/85 backdrop-blur-md transition-colors ${
+        className={`absolute inset-0 -z-10 border-b bg-paper/80 backdrop-blur-md transition-colors ${
           scrolled || open ? "border-line" : "border-transparent"
         }`}
       />
 
-      <nav className="container-x flex h-[72px] items-center justify-between">
+      <nav className="container-x flex h-[68px] items-center justify-between">
         <Link
           href="/"
-          className="font-display text-xl font-semibold tracking-tight"
+          className="font-display text-xl tracking-tight"
           aria-label={`${siteConfig.name} home`}
         >
           Unique<span className="text-signal">.</span>
         </Link>
 
-        {/* Desktop links */}
-        <ul className="hidden items-center gap-6 md:flex lg:gap-8">
+        <ul className="hidden items-center gap-9 md:flex">
           {navLinks.map((link) => {
             const active = pathname.startsWith(link.href);
             return (
               <li key={link.href}>
                 <Link
                   href={link.href}
-                  className={`link-underline text-sm font-medium ${
-                    active ? "text-signal" : "text-ink"
+                  aria-current={active ? "page" : undefined}
+                  className={`text-[13px] tracking-wide transition-colors ${
+                    active ? "text-ink" : "text-muted hover:text-ink"
                   }`}
                 >
                   {link.label}
+                  {active && (
+                    <span className="ml-1.5 inline-block h-1 w-1 rounded-full bg-signal align-middle" />
+                  )}
                 </Link>
               </li>
             );
           })}
           <li>
-            <Link href="/contact" className="btn-primary !px-5 !py-2.5">
-              Let&apos;s talk
+            <Link href="/contact" className="btn-ghost !px-5 !py-2">
+              Contact
             </Link>
           </li>
         </ul>
 
-        {/* Mobile toggle (44px tap target) */}
         <button
           type="button"
           onClick={() => setOpenFor(open ? null : pathname)}
@@ -101,14 +102,13 @@ export default function Navbar() {
         </button>
       </nav>
 
-      {/* Mobile overlay: dvh keeps it correct when browser toolbars show/hide */}
       {open && (
         <div
           id="mobile-menu"
-          className="fixed inset-x-0 top-[72px] z-40 h-[calc(100dvh-72px)] overflow-y-auto bg-paper md:hidden"
+          className="fixed inset-x-0 top-[68px] z-40 h-[calc(100dvh-68px)] overflow-y-auto bg-paper md:hidden"
         >
           <ul className="container-x flex flex-col pb-10 pt-6">
-            {[...footerLinks, { label: "Contact", href: "/contact" }].map(
+            {[...navLinks, { label: "Contact", href: "/contact" }].map(
               (link, i) => (
                 <li
                   key={link.href}
@@ -117,7 +117,7 @@ export default function Navbar() {
                 >
                   <Link
                     href={link.href}
-                    className="block border-b border-line py-4 font-display text-4xl"
+                    className="block border-b border-line py-4 font-display text-4xl font-light"
                   >
                     {link.label}
                   </Link>
