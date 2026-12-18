@@ -12,9 +12,8 @@ export const navLinks: NavLink[] = [
   { label: "Work", href: "/work" },
   { label: "About", href: "/about" },
   { label: "Speaking", href: "/speaking" },
-  { label: "Events", href: "/events" },
   { label: "Gallery", href: "/gallery" },
-  { label: "Reviews", href: "/reviews" },
+  { label: "Newsletter", href: "/newsletter" },
 ];
 
 // TODO: replace "#" with her real profile URLs
@@ -28,10 +27,6 @@ export const socialLinks: NavLink[] = [
   },
 ];
 
-export const footerLinks: NavLink[] = [
-  ...navLinks,
-  { label: "Newsletter", href: "/newsletter" },
-];
 
 export const newsletterConfig = {
   name: "The Impact Letter", // TODO: confirm the newsletter name with Unique
