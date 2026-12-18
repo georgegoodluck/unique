@@ -95,6 +95,8 @@ export type NewsletterIssue = {
   issue_date: string | null;
   published: boolean;
   created_at: string;
+  campaign_id: string | null;
+  sent_at: string | null;
 };
 
 export type NewsletterSubscriber = {
