@@ -4,7 +4,7 @@ import Link from "next/link";
 import DocumentsList from "@/components/DocumentsList";
 import Recognitions from "@/components/Recognitions";
 import SectionHeading from "@/components/SectionHeading";
-import { getDocuments, getRecognitions } from "@/lib/content";
+import { getDocuments, getRecognitions, getReviews } from "@/lib/content";
 import { siteConfig } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -30,9 +30,10 @@ const pillars = [
 ];
 
 export default async function AboutPage() {
-  const [recognitions, documents] = await Promise.all([
+  const [recognitions, documents, reviews] = await Promise.all([
     getRecognitions(),
     getDocuments(),
+    getReviews(),
   ]);
 
   return (
@@ -99,6 +100,29 @@ export default async function AboutPage() {
           ))}
         </div>
       </section>
+
+      {reviews.length > 0 && (
+        <section id="reviews" className="container-x scroll-mt-24 py-16">
+          <SectionHeading
+            eyebrow="In their words"
+            title="What people say."
+            className="mb-12"
+          />
+          <div className="grid gap-x-12 gap-y-14 md:grid-cols-2">
+            {reviews.map((r) => (
+              <figure key={r.id} className="border-t border-ink pt-6">
+                <blockquote className="font-display text-2xl font-light leading-snug">
+                  “{r.quote}”
+                </blockquote>
+                <figcaption className="mt-5 text-sm">
+                  <span className="font-medium">{r.author}</span>
+                  {r.role && <span className="text-muted"> · {r.role}</span>}
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+      )}
 
       {recognitions.length > 0 && (
         <section className="container-x py-16">
