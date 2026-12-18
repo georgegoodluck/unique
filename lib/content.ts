@@ -1,4 +1,4 @@
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient } from "@/lib/supabase/public";
 import type {
   GalleryItem,
   Project,
@@ -17,13 +17,13 @@ import type {
  * so a database hiccup never takes a whole page down.
  */
 async function safeList<T>(
-  run: (db: Awaited<ReturnType<typeof createClient>>) => PromiseLike<{
+  run: (db: ReturnType<typeof createPublicClient>) => PromiseLike<{
     data: T[] | null;
     error: { message: string } | null;
   }>,
 ): Promise<T[]> {
   try {
-    const db = await createClient();
+    const db = createPublicClient();
     const { data, error } = await run(db);
     if (error) {
       console.error("[content]", error.message);
@@ -61,7 +61,7 @@ export function getFeaturedProjects(limit = 3): Promise<Project[]> {
 
 export async function getProjectBySlug(slug: string): Promise<Project | null> {
   try {
-    const db = await createClient();
+    const db = createPublicClient();
     const { data, error } = await db
       .from("projects")
       .select("*")
@@ -170,7 +170,7 @@ export async function getIssueBySlug(
   slug: string,
 ): Promise<NewsletterIssue | null> {
   try {
-    const db = await createClient();
+    const db = createPublicClient();
     const { data, error } = await db
       .from("newsletter_issues")
       .select("*")
