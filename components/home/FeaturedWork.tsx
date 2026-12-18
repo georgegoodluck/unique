@@ -15,7 +15,7 @@ export default function FeaturedWork({ projects }: { projects: Project[] }) {
   if (projects.length === 0) return null;
 
   return (
-    <section className="container-x py-24 md:py-32">
+    <section className="container-x py-24 md:py-36">
       <div className="flex flex-wrap items-end justify-between gap-6">
         <SectionHeading
           eyebrow="Selected work"
@@ -26,14 +26,14 @@ export default function FeaturedWork({ projects }: { projects: Project[] }) {
         </Link>
       </div>
 
-      <div className="mt-14 grid gap-x-8 gap-y-14 md:grid-cols-12">
+      <div className="mt-16 grid gap-x-8 gap-y-16 md:grid-cols-12">
         {projects.map((p, i) => (
           <div
             key={p.id}
             className={`reveal ${layout[i] ?? "md:col-span-4"}`}
             style={stagger(i)}
           >
-            <ProjectCard project={p} index={i} />
+            <ProjectCard project={p} />
           </div>
         ))}
       </div>
