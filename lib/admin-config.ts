@@ -191,39 +191,6 @@ export const resources: Record<string, ResourceConfig> = {
     ],
   },
 
-  issues: {
-    table: "newsletter_issues",
-    title: "Newsletter issues",
-    singular: "Issue",
-    titleField: "title",
-    metaFields: ["issue_number", "issue_date"],
-    orderBy: { column: "created_at", ascending: false },
-    slugFrom: "title",
-    defaults: { published: true },
-    fields: [
-      { name: "title", label: "Title", type: "text", required: true },
-      {
-        name: "slug",
-        label: "Page link",
-        type: "text",
-        placeholder: "Created from the title",
-        help: "The end of the page address. Leave empty to create it automatically.",
-      },
-      { name: "issue_number", label: "Issue number", type: "number", nullable: true },
-      { name: "issue_date", label: "Date", type: "date", nullable: true },
-      { name: "excerpt", label: "Short summary", type: "textarea", rows: 3, required: true },
-      { name: "cover_url", label: "Cover image", type: "image", nullable: true },
-      {
-        name: "body",
-        label: "The issue",
-        type: "textarea",
-        rows: 16,
-        help: "Blank line = new paragraph. Start a line with ## for a heading, or > for a pull quote.",
-      },
-      { name: "published", label: "Published on the website", type: "checkbox" },
-    ],
-  },
-
   conversations: {
     table: "conversations",
     title: "Conversations",

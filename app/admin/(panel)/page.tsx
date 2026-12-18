@@ -88,7 +88,7 @@ export default async function AdminDashboard() {
   const quickActions = [
     { label: "Add a project", href: "/admin/projects" },
     { label: "Upload photos", href: "/admin/gallery" },
-    { label: "Write a newsletter issue", href: "/admin/issues" },
+    { label: "Write a newsletter issue", href: "/admin/newsletter/new" },
   ];
 
   return (

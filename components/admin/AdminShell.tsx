@@ -47,7 +47,7 @@ export default function AdminShell({
     {
       title: "Newsletter",
       items: [
-        { label: "Issues", href: "/admin/issues" },
+        { label: "Write and send", href: "/admin/newsletter" },
         { label: "Subscribers", href: "/admin/subscribers" },
       ],
     },
