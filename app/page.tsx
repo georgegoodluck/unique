@@ -1,6 +1,5 @@
 import FeaturedWork from "@/components/home/FeaturedWork";
 import Hero from "@/components/home/Hero";
-import Marquee from "@/components/home/Marquee";
 import NewsletterSection from "@/components/home/NewsletterSection";
 import ProofStrip from "@/components/home/ProofStrip";
 import ReviewsTeaser from "@/components/home/ReviewsTeaser";
@@ -18,7 +17,6 @@ export default async function Home() {
       <Hero />
       <ProofStrip stats={stats} />
       <FeaturedWork projects={projects} />
-      <Marquee />
       <ReviewsTeaser reviews={reviews} />
       <NewsletterSection />
     </>
