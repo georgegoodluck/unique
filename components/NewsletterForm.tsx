@@ -3,12 +3,10 @@
 import { useId, useState } from "react";
 
 type Status = "idle" | "loading" | "success" | "error";
-type Tone = "light" | "dark";
 type Result = { status: "pending" | "subscribed"; message: string };
 
-export default function NewsletterForm({ tone = "light" }: { tone?: Tone }) {
+export default function NewsletterForm() {
   const id = useId();
-  const dark = tone === "dark";
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState("");
   const [result, setResult] = useState<Result | null>(null);
@@ -45,10 +43,10 @@ export default function NewsletterForm({ tone = "light" }: { tone?: Tone }) {
   if (status === "success" && result) {
     return (
       <div role="status" className="flex animate-rise items-start gap-4">
-        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-signal text-paper">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-signal text-paper">
           <svg
-            width="22"
-            height="22"
+            width="20"
+            height="20"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -61,12 +59,10 @@ export default function NewsletterForm({ tone = "light" }: { tone?: Tone }) {
           </svg>
         </span>
         <div>
-          <p className="font-display text-3xl">
+          <p className="font-display text-3xl font-light">
             {result.status === "pending" ? "Check your inbox." : "You're in."}
           </p>
-          <p className={`mt-1 text-sm ${dark ? "text-paper/70" : "text-muted"}`}>
-            {result.message}
-          </p>
+          <p className="mt-1 text-sm text-muted">{result.message}</p>
           <button
             type="button"
             onClick={() => {
@@ -81,10 +77,6 @@ export default function NewsletterForm({ tone = "light" }: { tone?: Tone }) {
       </div>
     );
   }
-
-  const field = dark
-    ? "field !border-paper/30 !text-paper placeholder:!text-paper/50 focus:!border-paper"
-    : "field !border-ink/30 focus:!border-ink";
 
   return (
     <form onSubmit={onSubmit} noValidate className="w-full">
@@ -108,7 +100,7 @@ export default function NewsletterForm({ tone = "light" }: { tone?: Tone }) {
             name="firstName"
             autoComplete="given-name"
             placeholder="First name (optional)"
-            className={field}
+            className="field"
           />
         </div>
         <div>
@@ -122,17 +114,13 @@ export default function NewsletterForm({ tone = "light" }: { tone?: Tone }) {
             required
             autoComplete="email"
             placeholder="Email address"
-            className={field}
+            className="field"
           />
         </div>
         <button
           type="submit"
           disabled={status === "loading"}
-          className={`inline-flex min-h-12 items-center justify-center rounded-full px-8 text-sm font-semibold transition-colors disabled:opacity-60 ${
-            dark
-              ? "bg-signal text-paper hover:bg-paper hover:text-ink"
-              : "bg-ink text-paper hover:bg-signal"
-          }`}
+          className="btn-primary min-h-12 disabled:opacity-60"
         >
           {status === "loading" ? "Joining…" : "Subscribe"}
         </button>
