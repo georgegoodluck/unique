@@ -10,9 +10,7 @@ const routes = [
   "/work",
   "/about",
   "/speaking",
-  "/events",
   "/gallery",
-  "/reviews",
   "/newsletter",
   "/contact",
 ];
