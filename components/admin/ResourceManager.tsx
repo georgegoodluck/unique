@@ -7,6 +7,7 @@ import { resources, type AdminRow, type Field } from "@/lib/admin-config";
 import { formatDate } from "@/lib/format";
 import { compressImage } from "@/lib/image";
 import { createClient } from "@/lib/supabase/client";
+import { refreshSite } from "@/lib/revalidate";
 import type { Outcome } from "@/lib/types";
 
 type Values = Record<string, unknown>;
@@ -154,6 +155,7 @@ export default function ResourceManager({
 
     setEditing(null);
     say(`${config.singular} saved.`);
+    void refreshSite();
     router.refresh();
   }
 
@@ -163,6 +165,7 @@ export default function ResourceManager({
       .update({ published: !row.published })
       .eq("id", row.id);
     if (error) say(error.message, true);
+    void refreshSite();
     router.refresh();
   }
 
@@ -182,6 +185,7 @@ export default function ResourceManager({
     }
 
     say(`${config.singular} deleted.`);
+    void refreshSite();
     router.refresh();
   }
 

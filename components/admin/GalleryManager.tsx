@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { compressImage } from "@/lib/image";
 import { createClient } from "@/lib/supabase/client";
+import { refreshSite } from "@/lib/revalidate";
 import type { GalleryItem } from "@/lib/types";
 
 const SUGGESTED = [
@@ -71,6 +72,7 @@ export default function GalleryManager({ items }: { items: GalleryItem[] }) {
         ? `${done} uploaded. Failed: ${failures.join(", ")} (HEIC files may need converting to JPG first).`
         : `${done} photo${done === 1 ? "" : "s"} uploaded.`,
     );
+    void refreshSite();
     router.refresh();
   }
 
@@ -80,6 +82,7 @@ export default function GalleryManager({ items }: { items: GalleryItem[] }) {
       .update(patch)
       .eq("id", id);
     if (error) setStatus(`Couldn't save: ${error.message}`);
+    void refreshSite();
     router.refresh();
   }
 
@@ -99,6 +102,7 @@ export default function GalleryManager({ items }: { items: GalleryItem[] }) {
       .delete()
       .eq("id", item.id);
     if (error) setStatus(`Couldn't delete: ${error.message}`);
+    void refreshSite();
     router.refresh();
   }
 
