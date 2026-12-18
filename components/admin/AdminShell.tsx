@@ -31,17 +31,27 @@ export default function AdminShell({
       ],
     },
     {
-      title: "Content",
+      title: "Work",
       items: [
         { label: "Projects", href: "/admin/projects" },
         { label: "Gallery", href: "/admin/gallery" },
-        { label: "Speaking", href: "/admin/speaking" },
         { label: "Conversations", href: "/admin/conversations" },
-        { label: "Events", href: "/admin/events" },
-        { label: "Reviews", href: "/admin/reviews" },
+      ],
+    },
+    {
+      title: "Credibility",
+      items: [
         { label: "Stats", href: "/admin/stats" },
+        { label: "Reviews", href: "/admin/reviews" },
         { label: "Recognition", href: "/admin/recognitions" },
         { label: "Documents", href: "/admin/documents" },
+      ],
+    },
+    {
+      title: "Appearances",
+      items: [
+        { label: "Speaking", href: "/admin/speaking" },
+        { label: "Events", href: "/admin/events" },
       ],
     },
     {
@@ -75,18 +85,18 @@ export default function AdminShell({
 
   const sidebar = (
     <div className="flex h-full flex-col">
-      <div className="flex h-16 shrink-0 items-center justify-between border-b border-line px-7">
-        <Link href="/admin" className="font-display text-xl font-semibold">
+      <div className="flex h-16 shrink-0 items-center justify-between px-6">
+        <Link href="/admin" className="font-display text-xl">
           Unique<span className="text-signal">.</span>
         </Link>
         <span className="eyebrow">Admin</span>
       </div>
 
-      <nav aria-label="Admin" className="flex-1 overflow-y-auto px-4 py-6">
+      <nav aria-label="Admin" className="flex-1 overflow-y-auto px-3 pb-6">
         {groups.map((group) => (
-          <div key={group.title} className="mb-8">
-            <p className="eyebrow mb-3 px-3">{group.title}</p>
-            <ul className="space-y-1">
+          <div key={group.title} className="mb-7">
+            <p className="eyebrow mb-2 px-3">{group.title}</p>
+            <ul>
               {group.items.map((item) => {
                 const active = isActive(item.href);
                 return (
@@ -94,13 +104,15 @@ export default function AdminShell({
                     <Link
                       href={item.href}
                       aria-current={active ? "page" : undefined}
-                      className={`flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
-                        active ? "bg-ink text-paper" : "hover:bg-cream"
+                      className={`flex items-center justify-between rounded-md px-3 py-2 text-[13px] transition-colors ${
+                        active
+                          ? "bg-cream font-semibold text-ink"
+                          : "text-muted hover:text-ink"
                       }`}
                     >
                       {item.label}
                       {item.badge ? (
-                        <span className="rounded-full bg-signal px-2 py-0.5 text-xs font-semibold text-paper">
+                        <span className="rounded-full bg-signal px-1.5 py-0.5 text-[11px] font-semibold leading-none text-paper">
                           {item.badge}
                         </span>
                       ) : null}
@@ -113,7 +125,7 @@ export default function AdminShell({
         ))}
       </nav>
 
-      <div className="shrink-0 space-y-3 border-t border-line px-7 py-5 text-sm">
+      <div className="shrink-0 space-y-3 border-t border-line px-6 py-5 text-sm">
         <Link href="/" target="_blank" className="link-underline font-medium">
           View live site ↗
         </Link>
@@ -125,14 +137,12 @@ export default function AdminShell({
 
   return (
     <div className="min-h-dvh">
-      {/* Desktop sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-line bg-paper lg:block">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 border-r border-line bg-paper lg:block">
         {sidebar}
       </aside>
 
-      {/* Mobile top bar */}
       <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-paper/90 px-5 backdrop-blur lg:hidden">
-        <Link href="/admin" className="font-display text-lg font-semibold">
+        <Link href="/admin" className="font-display text-lg">
           Unique<span className="text-signal">.</span>
           <span className="eyebrow ml-3">Admin</span>
         </Link>
@@ -145,7 +155,7 @@ export default function AdminShell({
         >
           Menu
           {unread > 0 && (
-            <span className="rounded-full bg-signal px-2 py-0.5 text-xs font-semibold text-paper">
+            <span className="rounded-full bg-signal px-1.5 py-0.5 text-[11px] font-semibold leading-none text-paper">
               {unread}
             </span>
           )}
@@ -173,8 +183,8 @@ export default function AdminShell({
         </div>
       )}
 
-      <div className="lg:pl-64">
-        <main className="mx-auto w-full max-w-6xl px-5 py-8 md:px-10 md:py-12">
+      <div className="lg:pl-60">
+        <main className="mx-auto w-full max-w-5xl px-5 py-8 md:px-10 md:py-12">
           {children}
         </main>
       </div>
