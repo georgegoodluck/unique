@@ -1,6 +1,6 @@
 import "server-only";
 import { NextResponse } from "next/server";
-import { getOwnerEmail, sendMail } from "@/lib/mailer";
+import { getOwnerEmail, sendMail } from "@/lib/sequenzy";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export type InquiryKind = "contact" | "speaking";

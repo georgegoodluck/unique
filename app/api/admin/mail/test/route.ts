@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getAdminUser } from "@/lib/admin-auth";
-import { getOwnerEmail, sendMail } from "@/lib/mailer";
+import { getOwnerEmail, sendMail } from "@/lib/sequenzy";
 
 export const maxDuration = 30;
 
